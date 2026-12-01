@@ -9,6 +9,8 @@ var lc10 = ee.Image.cat([tree.and(nfU.gte(125)), tree.and(nfU.lt(125)), wc.eq(40
                          wc.eq(80).or(wc.eq(90)).or(wc.eq(95))])
   .rename(['fNat','fPlant','fCrop','fBuilt','fWater']).toFloat()
   .reduceResolution({reducer: ee.Reducer.mean(), maxPixels: 1024});
+// Global Forest Change v1.12 bands are kept for the window table only; all forest change results of the
+// article use v1.13 (03_forest_change_154m.js).
 var h = ee.Image('UMD/hansen/global_forest_change_2024_v1_12');
 var f2000 = h.select('treecover2000').gte(30);
 var ly = h.select('lossyear');
@@ -19,7 +21,7 @@ var hans = ee.Image.cat([
   f2000.and(ly.gte(11)).and(ly.lte(20)),             // loss 2011-2020
   f2000.and(ly.gte(21)).and(nfU.gte(125)),           // loss 2021-2024 in natural forest (2020 map)
   f2000.and(ly.gte(21)).and(nfU.lt(125)),            // loss 2021-2024 in other tree cover
-  h.select('gain').eq(1),                            // gain 2000-2020
+  h.select('gain').eq(1),                            // gain 2000-2012
   h.select('gain').eq(1).and(nfU.lt(125))            // gain classed non natural in 2020
 ]).rename(['hF2000','hLoss0124','hLoss0110','hLoss1120','hLossNat2124','hLossOth2124','hGain','hGainNonNat'])
   .unmask(0).toFloat()
